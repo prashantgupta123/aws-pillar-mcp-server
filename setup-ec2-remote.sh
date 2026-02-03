@@ -81,10 +81,10 @@ fi
 
 echo ""
 echo "Step 4: Setting up MCP server..."
-if [ ! -d "aws-finops-mcp-server" ]; then
+if [ ! -d "aws-pillar-mcp-server" ]; then
     print_info "Please clone the repository first:"
-    print_info "git clone https://github.com/your-repo/aws-finops-mcp-server.git"
-    print_info "cd aws-finops-mcp-server"
+    print_info "git clone https://github.com/your-repo/aws-pillar-mcp-server.git"
+    print_info "cd aws-pillar-mcp-server"
     print_info "Then run this script again"
     exit 1
 fi

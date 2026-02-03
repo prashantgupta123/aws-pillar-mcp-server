@@ -11,7 +11,7 @@ YELLOW='\033[1;33m'
 BLUE='\033[0;34m'
 NC='\033[0m' # No Color
 
-IMAGE_NAME="aws-finops-mcp-server"
+IMAGE_NAME="aws-pillar-mcp-server"
 CONTAINER_NAME="aws-finops-mcp"
 
 echo -e "${GREEN}========================================${NC}"

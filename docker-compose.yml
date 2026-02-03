@@ -5,7 +5,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    image: aws-finops-mcp-server:latest
+    image: aws-pillar-mcp-server:latest
     container_name: aws-finops-mcp
     restart: unless-stopped
     

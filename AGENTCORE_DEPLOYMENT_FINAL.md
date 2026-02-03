@@ -13,7 +13,7 @@ Run this on your EC2 instance:
 ./create-ecr-repo.sh
 
 # Get the repository URI
-REPO_URI=$(aws ecr describe-repositories --repository-names aws-finops-mcp-server --region us-east-1 --query 'repositories[0].repositoryUri' --output text)
+REPO_URI=$(aws ecr describe-repositories --repository-names aws-pillar-mcp-server --region us-east-1 --query 'repositories[0].repositoryUri' --output text)
 echo "Repository URI: $REPO_URI"
 ```
 
@@ -22,7 +22,7 @@ Then update `.bedrock_agentcore.yaml` to use the repository URI instead of `auto
 ```yaml
 agents:
   aws-finops-mcp:
-    name: aws-finops-mcp-server
+    name: aws-pillar-mcp-server
     description: AWS FinOps MCP Server for cost optimization and resource management
     entrypoint: src/aws_finops_mcp/__main__.py
     deployment_type: container
@@ -30,7 +30,7 @@ agents:
       account: null
       region: us-east-1
       execution_role: auto
-      ecr: aws-finops-mcp-server  # Use repository name instead of 'auto'
+      ecr: aws-pillar-mcp-server  # Use repository name instead of 'auto'
     runtime:
       type: container
       dockerfile: Dockerfile.agentcore
@@ -65,7 +65,7 @@ Instead of manually editing the YAML, use the CLI to configure everything:
 # Configure the agent with all required settings
 agentcore configure \
   --entrypoint src/aws_finops_mcp/__main__.py \
-  --name aws-finops-mcp-server \
+  --name aws-pillar-mcp-server \
   --deployment-type container \
   --ecr auto \
   --execution-role auto \
@@ -91,18 +91,18 @@ The error `ECR repository not configured and auto-create not enabled` suggests t
 
 ```bash
 # On your EC2 instance
-cd /root/aws-finops-mcp-server
+cd /root/aws-pillar-mcp-server
 
 # Create the repository
 aws ecr create-repository \
-  --repository-name aws-finops-mcp-server \
+  --repository-name aws-pillar-mcp-server \
   --region us-east-1 \
   --image-scanning-configuration scanOnPush=true \
   --encryption-configuration encryptionType=AES256
 
 # Verify it was created
 aws ecr describe-repositories \
-  --repository-names aws-finops-mcp-server \
+  --repository-names aws-pillar-mcp-server \
   --region us-east-1
 ```
 
@@ -117,7 +117,7 @@ ecr: auto
 To:
 
 ```yaml
-ecr: aws-finops-mcp-server
+ecr: aws-pillar-mcp-server
 ```
 
 ### Step 3: Deploy
@@ -132,10 +132,10 @@ Once the ECR issue is resolved, you should see:
 
 ```
 🚀 Launching Bedrock AgentCore (codebuild mode - RECOMMENDED)...
-Memory disabled - skipping memory creationStarting CodeBuild ARM64 deployment for agent 'aws-finops-mcp-server' to account 058029412961 (us-east-1)
+Memory disabled - skipping memory creationStarting CodeBuild ARM64 deployment for agent 'aws-pillar-mcp-server' to account 058029412961 (us-east-1)
 Generated image tag: 20260129-XXXXXX-XXX
 Setting up AWS resources (ECR repository, execution roles)...
-✅ ECR repository configured: aws-finops-mcp-server
+✅ ECR repository configured: aws-pillar-mcp-server
 ✅ Creating execution role...
 ✅ Starting CodeBuild project...
 ⏳ Building container image (this takes 5-10 minutes)...
@@ -161,7 +161,7 @@ export AWS_REGION=us-east-1
 export AWS_ACCOUNT_ID=058029412961
 
 # Create ECR repository (if not exists)
-aws ecr create-repository --repository-name aws-finops-mcp-server --region $AWS_REGION || true
+aws ecr create-repository --repository-name aws-pillar-mcp-server --region $AWS_REGION || true
 
 # Build for ARM64
 docker buildx build --platform linux/arm64 -t aws-finops-mcp:latest -f Dockerfile.agentcore .
@@ -173,9 +173,9 @@ aws ecr get-login-password --region $AWS_REGION | \
 
 # Tag and push
 docker tag aws-finops-mcp:latest \
-  $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/aws-finops-mcp-server:latest
+  $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/aws-pillar-mcp-server:latest
 
-docker push $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/aws-finops-mcp-server:latest
+docker push $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/aws-pillar-mcp-server:latest
 
 # Deploy using Python
 python3 << 'EOF'
@@ -184,7 +184,7 @@ import os
 
 runtime = Runtime()
 runtime.configure(
-    image_uri=f"{os.getenv('AWS_ACCOUNT_ID')}.dkr.ecr.{os.getenv('AWS_REGION')}.amazonaws.com/aws-finops-mcp-server:latest",
+    image_uri=f"{os.getenv('AWS_ACCOUNT_ID')}.dkr.ecr.{os.getenv('AWS_REGION')}.amazonaws.com/aws-pillar-mcp-server:latest",
     env_vars={
         'AWS_REGION': os.getenv('AWS_REGION'),
         'MCP_SERVER_MODE': 'http',
@@ -220,7 +220,7 @@ agentcore invoke '{"prompt": "check for security vulnerabilities"}'
 agentcore logs --follow
 
 # Or use CloudWatch
-aws logs tail /aws/bedrock-agentcore/runtime/aws-finops-mcp-server --follow
+aws logs tail /aws/bedrock-agentcore/runtime/aws-pillar-mcp-server --follow
 ```
 
 ### Check Status
@@ -309,7 +309,7 @@ curl http://localhost:8000/health
 The key issue is that `ecr: auto` might not be working as expected. The simplest solution is:
 
 1. **Create ECR repository manually**: `./create-ecr-repo.sh`
-2. **Update config**: Change `ecr: auto` to `ecr: aws-finops-mcp-server`
+2. **Update config**: Change `ecr: auto` to `ecr: aws-pillar-mcp-server`
 3. **Deploy**: `agentcore launch`
 
 This should get your agent deployed successfully!

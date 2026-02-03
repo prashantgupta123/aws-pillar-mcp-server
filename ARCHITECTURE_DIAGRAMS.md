@@ -162,7 +162,7 @@ agentcore launch
 
 #### **4. Amazon ECR**
 - Container image pushed to ECR repository
-- Repository: `aws-finops-mcp-server`
+- Repository: `aws-pillar-mcp-server`
 - Automatic image tagging with timestamps
 
 #### **5. IAM Roles (Auto-created)**

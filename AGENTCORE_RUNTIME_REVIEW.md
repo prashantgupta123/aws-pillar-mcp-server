@@ -110,7 +110,7 @@ When you run `agentcore launch`, it will:
 agentcore launch --verbose
 
 # In another terminal, watch CloudWatch logs
-aws logs tail /aws/bedrock-agentcore/runtime/aws-finops-mcp-server --follow
+aws logs tail /aws/bedrock-agentcore/runtime/aws-pillar-mcp-server --follow
 ```
 
 ## 🆘 If Deployment Fails
@@ -163,10 +163,10 @@ export AWS_ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output tex
 
 # Build and push
 docker buildx build --platform linux/arm64 -t aws-finops-mcp:latest -f Dockerfile.agentcore .
-aws ecr create-repository --repository-name aws-finops-mcp-server --region $AWS_REGION
+aws ecr create-repository --repository-name aws-pillar-mcp-server --region $AWS_REGION
 aws ecr get-login-password --region $AWS_REGION | docker login --username AWS --password-stdin $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com
-docker tag aws-finops-mcp:latest $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/aws-finops-mcp-server:latest
-docker push $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/aws-finops-mcp-server:latest
+docker tag aws-finops-mcp:latest $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/aws-pillar-mcp-server:latest
+docker push $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/aws-pillar-mcp-server:latest
 
 # Deploy using Python
 python3 << 'EOF'
@@ -175,7 +175,7 @@ import os
 
 runtime = Runtime()
 runtime.configure(
-    image_uri=f"{os.getenv('AWS_ACCOUNT_ID')}.dkr.ecr.{os.getenv('AWS_REGION')}.amazonaws.com/aws-finops-mcp-server:latest",
+    image_uri=f"{os.getenv('AWS_ACCOUNT_ID')}.dkr.ecr.{os.getenv('AWS_REGION')}.amazonaws.com/aws-pillar-mcp-server:latest",
     env_vars={'AWS_REGION': os.getenv('AWS_REGION'), 'MCP_SERVER_MODE': 'http'}
 )
 result = runtime.launch(local=False)
@@ -208,14 +208,14 @@ agentcore invoke '{"prompt": "check IAM password policy compliance"}'
 aws cloudwatch get-metric-statistics \
   --namespace AWS/BedrockAgentCore \
   --metric-name Invocations \
-  --dimensions Name=AgentName,Value=aws-finops-mcp-server \
+  --dimensions Name=AgentName,Value=aws-pillar-mcp-server \
   --start-time $(date -u -d '1 hour ago' +%Y-%m-%dT%H:%M:%S) \
   --end-time $(date -u +%Y-%m-%dT%H:%M:%S) \
   --period 300 \
   --statistics Sum
 
 # View logs
-aws logs tail /aws/bedrock-agentcore/runtime/aws-finops-mcp-server --follow
+aws logs tail /aws/bedrock-agentcore/runtime/aws-pillar-mcp-server --follow
 ```
 
 ### Update Deployment

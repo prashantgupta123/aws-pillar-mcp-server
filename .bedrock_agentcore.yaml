@@ -1,6 +1,6 @@
 agents:
-  aws-finops-mcp-server:
-    name: aws-finops-mcp-server
+  aws-pillar-mcp-server:
+    name: aws-pillar-mcp-server
     description: AWS FinOps MCP Server for cost optimization and resource management
     entrypoint: src/aws_finops_mcp/__main__.py
     deployment_type: container
@@ -26,4 +26,4 @@ agents:
       PYTHONUNBUFFERED: "1"
       AWS_REGION: us-east-1
 
-default_agent: aws-finops-mcp-server
+default_agent: aws-pillar-mcp-server

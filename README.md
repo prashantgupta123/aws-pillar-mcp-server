@@ -15,7 +15,7 @@ Deploy your MCP server to production in minutes:
 ./create-ecr-repo.sh
 
 # 2. Update configuration
-sed -i 's/ecr: auto/ecr: aws-finops-mcp-server/' .bedrock_agentcore.yaml
+sed -i 's/ecr: auto/ecr: aws-pillar-mcp-server/' .bedrock_agentcore.yaml
 
 # 3. Deploy to AWS
 agentcore launch
@@ -424,7 +424,7 @@ Or using uvx:
   "mcpServers": {
     "aws-finops": {
       "command": "uvx",
-      "args": ["aws-finops-mcp-server"]
+      "args": ["aws-pillar-mcp-server"]
     }
   }
 }
@@ -768,7 +768,7 @@ docker run -e MCP_SERVER_MODE=http \
   -e MCP_SERVER_PORT=8000 \
   -e MCP_TOOL_CATEGORIES="cleanup,cost" \
   -p 8000:8000 \
-  aws-finops-mcp-server
+  aws-pillar-mcp-server
 ```
 
 ## License

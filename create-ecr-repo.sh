@@ -5,7 +5,7 @@ set -e
 
 echo "🔧 Creating ECR repository for AWS FinOps MCP Server..."
 
-REPO_NAME="aws-finops-mcp-server"
+REPO_NAME="aws-pillar-mcp-server"
 AWS_REGION="${AWS_REGION:-us-east-1}"
 
 # Check if repository already exists

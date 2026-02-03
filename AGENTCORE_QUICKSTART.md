@@ -38,7 +38,7 @@ mkdir -p lambda-deployment
 
 # 3. Deploy Lambda
 aws lambda create-function \
-  --function-name aws-finops-mcp-server \
+  --function-name aws-pillar-mcp-server \
   --runtime python3.13 \
   --role arn:aws:iam::YOUR_ACCOUNT:role/FinOpsMCPLambdaRole \
   --handler lambda_handler.lambda_handler \
@@ -64,17 +64,17 @@ EOF
 ```bash
 # 1. Build Docker image
 docker buildx build --platform linux/arm64 \
-  -t aws-finops-mcp-server:latest \
+  -t aws-pillar-mcp-server:latest \
   -f Dockerfile.agentcore .
 
 # 2. Push to ECR
-aws ecr create-repository --repository-name aws-finops-mcp-server
+aws ecr create-repository --repository-name aws-pillar-mcp-server
 aws ecr get-login-password | docker login --username AWS --password-stdin \
   YOUR_ACCOUNT.dkr.ecr.us-east-1.amazonaws.com
 
-docker tag aws-finops-mcp-server:latest \
-  YOUR_ACCOUNT.dkr.ecr.us-east-1.amazonaws.com/aws-finops-mcp-server:latest
-docker push YOUR_ACCOUNT.dkr.ecr.us-east-1.amazonaws.com/aws-finops-mcp-server:latest
+docker tag aws-pillar-mcp-server:latest \
+  YOUR_ACCOUNT.dkr.ecr.us-east-1.amazonaws.com/aws-pillar-mcp-server:latest
+docker push YOUR_ACCOUNT.dkr.ecr.us-east-1.amazonaws.com/aws-pillar-mcp-server:latest
 
 # 3. Deploy to Runtime
 python3 << 'EOF'
@@ -83,7 +83,7 @@ from bedrock_agentcore_starter_toolkit import AgentCoreClient
 client = AgentCoreClient(region_name='us-east-1')
 runtime = client.create_runtime(
     name='finops-mcp-runtime',
-    image_uri='YOUR_ACCOUNT.dkr.ecr.us-east-1.amazonaws.com/aws-finops-mcp-server:latest',
+    image_uri='YOUR_ACCOUNT.dkr.ecr.us-east-1.amazonaws.com/aws-pillar-mcp-server:latest',
     protocol_version='2025-03-26'
 )
 print(f"Runtime URL: {runtime['runtimeUrl']}")
@@ -285,7 +285,7 @@ aws cloudwatch put-dashboard \
 
 ```bash
 # Lambda logs
-aws logs tail /aws/lambda/aws-finops-mcp-server --follow
+aws logs tail /aws/lambda/aws-pillar-mcp-server --follow
 
 # Runtime logs
 aws logs tail /aws/bedrock-agentcore/runtime/finops-mcp-runtime --follow
@@ -342,7 +342,7 @@ docker logs <container-id>
 # Test locally
 docker run -p 8000:8000 \
   -e AWS_REGION=us-east-1 \
-  aws-finops-mcp-server:latest
+  aws-pillar-mcp-server:latest
 ```
 
 ## 📚 Next Steps

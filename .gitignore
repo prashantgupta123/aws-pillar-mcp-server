@@ -49,4 +49,6 @@ credentials
 # Logs
 *.log
 
-backup
+backup/
+
+testing/

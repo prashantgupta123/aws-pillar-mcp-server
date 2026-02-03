@@ -19,7 +19,7 @@ Create `.bedrock_agentcore.yaml` in your project root:
 ```yaml
 agents:
   aws-finops-mcp:
-    name: aws-finops-mcp-server
+    name: aws-pillar-mcp-server
     description: AWS FinOps MCP Server for cost optimization
     runtime:
       type: container
@@ -82,7 +82,7 @@ If `agentcore launch` doesn't work, use this manual approach:
 # 1. Set variables
 export AWS_REGION=us-east-1
 export AWS_ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
-export ECR_REPO_NAME=aws-finops-mcp-server
+export ECR_REPO_NAME=aws-pillar-mcp-server
 
 # 2. Build Docker image
 docker buildx build --platform linux/arm64 \
@@ -114,7 +114,7 @@ import os
 # Get environment variables
 aws_region = os.getenv('AWS_REGION', 'us-east-1')
 aws_account_id = os.getenv('AWS_ACCOUNT_ID')
-ecr_repo_name = os.getenv('ECR_REPO_NAME', 'aws-finops-mcp-server')
+ecr_repo_name = os.getenv('ECR_REPO_NAME', 'aws-pillar-mcp-server')
 
 image_uri = f"{aws_account_id}.dkr.ecr.{aws_region}.amazonaws.com/{ecr_repo_name}:latest"
 
@@ -173,7 +173,7 @@ EOF
 
 ```bash
 # View CloudWatch logs
-aws logs tail /aws/bedrock-agentcore/runtime/aws-finops-mcp-server --follow
+aws logs tail /aws/bedrock-agentcore/runtime/aws-pillar-mcp-server --follow
 
 # Or use agentcore CLI
 agentcore status
@@ -239,8 +239,8 @@ aws ecr get-login-password --region us-east-1 | \
    - Click "Create runtime"
 
 3. **Configure runtime**:
-   - Name: `aws-finops-mcp-server`
-   - Image URI: `YOUR_ACCOUNT.dkr.ecr.us-east-1.amazonaws.com/aws-finops-mcp-server:latest`
+   - Name: `aws-pillar-mcp-server`
+   - Image URI: `YOUR_ACCOUNT.dkr.ecr.us-east-1.amazonaws.com/aws-pillar-mcp-server:latest`
    - Environment variables:
      - `MCP_SERVER_MODE=http`
      - `MCP_SERVER_HOST=0.0.0.0`
